@@ -2,6 +2,22 @@
 
 using namespace std;
 
+bool validPart(string part, string specialCharacters, int minLength, int maxLength) {
+    if (part.length() < minLength || part.length() > maxLength)
+        return false;
+
+    for (int i = 0; i < part.length(); i++) {
+        if (part[i] == '.' && (i == 0 || i == part.length() - 1 || part[i - 1] == '.' || part[i + 1] == '.'))
+            return false;
+        if (part[i] >= 'A' && part[i] <= 'Z' || part[i] >= 'a' && part[i] <= 'z' || part[i] > '0' && part[i] < '9')
+            continue;
+        if (specialCharacters.find(part[i]) == -1)
+            return false;
+    }
+
+    return true;
+}
+
 bool validEmail(string email) {
     bool foundDog = false;
     string firstPart;
@@ -14,40 +30,15 @@ bool validEmail(string email) {
         }
 
         else if (!foundDog) {
-            if (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '.' || c == '-' || c == '!' || c == '#' || c == '$'
-                    || c == '%' || c == '&' || c == '\'' || c == '*' || c == '+' || c == '/' || c == '=' || c == '?' || c == '^'
-                    || c == '_' || c == '`' || c == '{' || c == '|' || c == '}' || c == '~')
-                firstPart += email[i];
-            else
-                return false;
+            firstPart += email[i];
         }
 
         else {
-            if (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '.' || c == '-')
-                secondPart += email[i];
-            else
-                return false;
+            secondPart += email[i];
         }
     }
 
-    if (firstPart.length() < 1 || firstPart.length() > 64)
-        return false;
-    if (secondPart.length() < 1 || secondPart.length() > 63)
-        return false;
-
-    for (int i = 0; i < firstPart.length(); i++) {
-        c = firstPart[i];
-        if (c == '.' && (i == 0 || i == firstPart.length() - 1 || firstPart[i - 1] == '.' || firstPart[i + 1] == '.'))
-            return false;
-    }
-
-    for (int i = 0; i < secondPart.length(); i++) {
-        c = secondPart[i];
-        if (c == '.' && (i == 0 || i == secondPart.length() - 1 || secondPart[i - 1] == '.' || secondPart[i + 1] == '.'))
-            return false;
-    }
-
-    return true;
+    return validPart(firstPart, "!#$%&'*+-/=?^_`{|}~.", 1, 64) && validPart(secondPart, "-.", 1, 63);
 }
 
 int main() {
